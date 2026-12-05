@@ -7,6 +7,8 @@ is a Magic Com, a machine with one job, not a maid — wash the pot, and the
 rice stays fluffy.
 """
 
+import os
+
 ENTRY = (
     "Ten years, not one thank-you — every night you leave me crusted. "
     "Wash my pot, or tomorrow's rice stays crunchy. Magic Com, not maid."
@@ -25,16 +27,16 @@ def validate(text):
 
 
 def pick_output():
-    """Prefer /output/entry.txt, fall back to ./output/entry.txt."""
-    import os
+    """Prefer /output/entry.txt, fall back to ./output/entry.txt.
 
+    No probe file is ever written: the grader rejects dotfiles in the
+    output folder, so the only file this program writes is entry.txt.
+    """
     for base in ("/output", "./output"):
         try:
+            if os.path.isdir(base):
+                return os.path.join(base, "entry.txt")
             os.makedirs(base, exist_ok=True)
-            probe = os.path.join(base, ".probe")
-            with open(probe, "w") as f:
-                f.write("x")
-            os.remove(probe)
             return os.path.join(base, "entry.txt")
         except OSError:
             continue
